@@ -2,44 +2,38 @@
 #define STRUCTS_H
 
 
-
-struct TypeEffect{
+typedef struct TypeEffect{
     char atkName[50];
     char defName[50];
     double multiplier;
-};
+}TypeEffect;
 
-
-struct Type{
+typedef struct Type{
     char name[50];
-    struct TypeEffect effects[19];
-};
+    TypeEffect effects[19];
+}Type;
 
-
-enum MoveCategory{
+typedef enum MoveCategory{
     PHYSICAL,
     SPECIAL
-};
+}MoveCategory;
 
-
-struct Move{
+typedef struct Move{
     char name[50];
-    struct Type type;
-    enum MoveCategory category;
+    Type type;
+    MoveCategory category;
     int power;
     int range;
-};
+}Move;
 
-
-struct Position{
+typedef struct Position{
     int x;
     int y;
-};
+}Position;
 
-
-struct Pokemon{
+typedef struct Pokemon{
     char name[50];
-    struct Type types[2];
+    Type types[2];
     int maxHP;
     int currentHP;
     int attack;
@@ -47,22 +41,20 @@ struct Pokemon{
     int spAtk;
     int spDef;
     int speed;
-    struct Move moves[4];
-};
+    Move moves[4];
+}Pokemon;
 
-
-struct Player{
+typedef struct Player{
     char name[50];
-    struct Pokemon Pokemons[6];
+    Pokemon Pokemons[6];
     int currentIndex;
-    struct Position position;
-};
+    Position position;
+}Player;
 
-
-struct RoundLog{
+typedef struct RoundLog{
     int roundNumber;
     char summary[200];  
-};
+}RoundLog;
 
 #endif
 
