@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "structs.h"
 #include "initialize.h"
+#include "functions.h"
 
 int main(void){
 
@@ -16,18 +17,9 @@ int main(void){
     initialize(types, &moves, &moveCount, &pokemons, &pokemonCount, &player1, &player2);
     
 
-    //INITIALİZE test
-    printf("%s: ", player1.name);
-    for (int i = 0; i < 6; i++){
-        printf("%s ", player1.Pokemons[i].name);
-    }
-    printf("| index %d pos (%d,%d)\n", player1.currentIndex, player1.position.x, player1.position.y);
-    
-    printf("%s: ", player2.name);
-    for (int i = 0; i < 6; i++){
-        printf("%s ", player2.Pokemons[i].name);
-    }
-    printf("| index %d pos (%d,%d)\n", player2.currentIndex, player2.position.x, player2.position.y);
+    //Board test
+    printBoard(&player1, &player2);
+
 
     free(moves);
     free(pokemons);
