@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <time.h>
 #include "structs.h"
 #include "initialize.h"
 
@@ -227,8 +228,45 @@ void initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Mov
 
 
 
+//INITIALIZE function 
+void initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, int *pokemonCount, Player *player1, Player *player2){
 
+    srand(time(NULL));
 
+    initializeTypes(types);
+    initializeMoves(moves, moveCount, types);
+    initializePokemons(pokemons, pokemonCount, types, *moves, *moveCount);
 
+    //Player1 ve PLayer2 yi başlat isim ver. 
+    strcpy(player1->name, "Ash");
+    strcpy(player2->name, "Gary");
 
+    //rastgele pokemons ata , rand fonksiyonunu kullan 
+    //0 ile pokemonCount-1 arasında rastgele 6 index, bu 6 indexe karşılık gelen Pokemonları Pokemons dizisine ata .
+    
+    int indices[6];
+
+    pickUnique(indices, 6, *pokemonCount);
+    for (int i = 0; i < 6; i++){
+        player1->Pokemons[i] = (*pokemons)[indices[i]];
+    }
+
+    pickUnique(indices, 6, *pokemonCount);
+    for (int i = 0; i < 6; i++){
+        player2->Pokemons[i] = (*pokemons)[indices[i]];
+    }
+
+    //currentIndex 1 olarak başlat. 
+    //oyuncular tahtanın zıt taraflarında bulunmalı .
+    //Player1 position (0,4) - Player 2 position (9,4)
+
+    player1->currentIndex = 1;
+    player2->currentIndex = 1;
+
+    player1->position.x = 0;
+    player1->position.y = 4;
+
+    player2->position.x = 9;
+    player2->position.y = 4;
+}
 

@@ -10,16 +10,24 @@ int main(void){
     int moveCount = 0;
     Pokemon *pokemons = NULL;
     int pokemonCount = 0;
+    Player player1;
+    Player player2;
 
-    initializeTypes(types);
-    initializeMoves(&moves, &moveCount, types);
-    initializePokemons(&pokemons, &pokemonCount, types, moves, moveCount);
+    initialize(types, &moves, &moveCount, &pokemons, &pokemonCount, &player1, &player2);
+    
 
-
-    //initializePokemons test
-    printf("pokemonCount: %d\n", pokemonCount);
-    printf("%s %s/%s HP %d/%d\n", pokemons[3].name, pokemons[3].types[0].name, pokemons[3].types[1].name, pokemons[3].currentHP, pokemons[3].maxHP);
-    printf("moves: %s, %s, %s, %s\n", pokemons[3].moves[0].name, pokemons[3].moves[1].name, pokemons[3].moves[2].name, pokemons[3].moves[3].name);
+    //INITIALİZE test
+    printf("%s: ", player1.name);
+    for (int i = 0; i < 6; i++){
+        printf("%s ", player1.Pokemons[i].name);
+    }
+    printf("| index %d pos (%d,%d)\n", player1.currentIndex, player1.position.x, player1.position.y);
+    
+    printf("%s: ", player2.name);
+    for (int i = 0; i < 6; i++){
+        printf("%s ", player2.Pokemons[i].name);
+    }
+    printf("| index %d pos (%d,%d)\n", player2.currentIndex, player2.position.x, player2.position.y);
 
     free(moves);
     free(pokemons);
