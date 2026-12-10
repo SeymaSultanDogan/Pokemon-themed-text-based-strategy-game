@@ -4,7 +4,7 @@
 #include "structs.h"
 #include "initialize.h"
 
-
+//initializeType Function
 void initializeTypes(Type *Types) {
 
     FILE *file = fopen("types.txt", "r");
@@ -69,7 +69,7 @@ int countLines(FILE *file)
     rewind(file);
     return count;
 }
-
+//initializeMoves Function
 void initializeMoves(Move **moves, int *moveCount, Type types[]){
 
     FILE *file = fopen("moves.txt", "r");
@@ -124,7 +124,106 @@ void initializeMoves(Move **moves, int *moveCount, Type types[]){
 
 
 
+void pickUnique(int indices[], int count, int limit)
+{
+    if (limit < count)
+    {
+        printf("Error: not enough elements to choose from\n");
+        exit(1);
+    }
 
+    int i = 0;
+    while (i < count)
+    {
+        int candidate = rand() % limit;
+        int duplicate = 0;
+
+        for (int j = 0; j < i; j++)
+        {
+            if (indices[j] == candidate)
+            {
+                duplicate = 1;
+            }
+        }
+
+        if (!duplicate)
+        {
+            indices[i] = candidate;
+            i++;
+        }
+    }
+}
+
+
+static Type makeNoneType(Type types[])
+{
+    Type none;
+    strcpy(none.name, "None");
+
+    for (int i = 0; i < 19; i++)
+    {
+        strcpy(none.effects[i].atkName, "None");
+        strcpy(none.effects[i].defName, i < 18 ? types[i].name : "None");
+        none.effects[i].multiplier = 1.0;
+    }
+
+    return none;
+}
+
+//initializePokemons Functions
+void initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move *moves, int moveCount)
+{
+    FILE *file = fopen("pokemon.txt", "r");
+    if (file == NULL){
+        printf("Error: pokemon.txt could not be opened\n");
+        exit(1);
+    }
+
+    *pokemonCount = countLines(file);
+
+    *pokemons = malloc(*pokemonCount * sizeof(Pokemon));
+    if (*pokemons == NULL){
+        printf("Error: memory allocation failed for pokemons\n");
+        fclose(file);
+        free(*pokemons);
+        exit(1);
+    }
+
+    for (int i = 0; i < *pokemonCount; i++)
+    {
+        Pokemon *p = &(*pokemons)[i];
+        char type1[50];
+        char type2[50];
+
+        if (fscanf(file, "%49s %49s %49s %d %d %d %d %d %d",
+                p->name, type1, type2, &p->maxHP, &p->attack,
+                &p->defense, &p->spAtk, &p->spDef, &p->speed) != 9)
+        {
+            printf("Error: pokemon.txt is invalid\n");
+            fclose(file);
+            free(*pokemons);
+            exit(1);
+        }
+
+        p->types[0] = findType(types, type1);
+        if (strcmp(type2, "-") == 0){
+            p->types[1] = makeNoneType(types);
+        }
+        else{
+            p->types[1] = findType(types, type2);
+        }
+
+        p->currentHP = p->maxHP;
+
+        int indices[4];
+        pickUnique(indices, 4, moveCount);
+        for (int j = 0; j < 4; j++){
+            p->moves[j] = moves[indices[j]];
+        }
+    }
+
+    fclose(file);
+}
 
 
 

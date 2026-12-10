@@ -8,14 +8,21 @@ int main(void){
     Type types[18];
     Move *moves = NULL;
     int moveCount = 0;
+    Pokemon *pokemons = NULL;
+    int pokemonCount = 0;
 
     initializeTypes(types);
     initializeMoves(&moves, &moveCount, types);
+    initializePokemons(&pokemons, &pokemonCount, types, moves, moveCount);
 
-    //initializeMove test 
-    printf("moveCount: %d\n", moveCount);
-    printf("%s %s %d range %d\n", moves[0].name, moves[0].type.name, moves[0].power, moves[0].range);
+
+    //initializePokemons test
+    printf("pokemonCount: %d\n", pokemonCount);
+    printf("%s %s/%s HP %d/%d\n", pokemons[3].name, pokemons[3].types[0].name, pokemons[3].types[1].name, pokemons[3].currentHP, pokemons[3].maxHP);
+    printf("moves: %s, %s, %s, %s\n", pokemons[3].moves[0].name, pokemons[3].moves[1].name, pokemons[3].moves[2].name, pokemons[3].moves[3].name);
+
     free(moves);
+    free(pokemons);
 
 return 0;
 }
