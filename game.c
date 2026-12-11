@@ -220,3 +220,20 @@ void game(Player *player1, Player *player2) {
     history = NULL;
 }
 
+
+void freeMemory(Move **moves, Pokemon **pokemons) {
+    free(*moves);
+    *moves = NULL;
+    free(*pokemons);
+    *pokemons = NULL;
+}
+
+
+
+
+
+
+
+
+
+
