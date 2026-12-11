@@ -119,7 +119,7 @@ static void applyMove(Player *mover, const Player *other, int x, int y, char *su
     logEvent(summary, text);
 }
 
-// Round function
+// playRound functionı
 void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber) {
     int action1, arg1a, arg1b = 0;
     int action2, arg2a, arg2b = 0;
@@ -127,7 +127,7 @@ void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber)
     const Pokemon *poke2;
     char text[200];
 
-    //günlük özet ve boardı yazdır  
+    //round kaydını hazırla (numara, emptySummary), boardı yazdır  
     log->roundNumber = roundNumber;
     log->summary[0] = '\0';
     printf("\n========== Round %d ==========\n", roundNumber);
@@ -172,3 +172,51 @@ void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber)
     //saldırılar güncel pozisyonlarla uygulanır. Pokemon değiştiren veya hareket eden oyuncu bu round saldıramaz, çünkü attack parametresi sadece action == 1 iken 1 olur.
     applyDamage(player1, player2, action1 == 1, arg1a, action2 == 1, arg2a, log->summary);
 }
+
+//hpsi 0 dan büyük pokemonu kalmadığında player kaybeder, game biter.
+//dövüş geçmişini tut. roundLog pointer kullan ,her raundda realloc ile geçmişi bir bir arttır.
+//oyun sonu kazananı,dövüş geçmişini yazdır,sonra freele .
+
+//Game function
+void game(Player *player1, Player *player2) {
+    RoundLog *history = NULL;
+    RoundLog *temp;
+    const Player *winner;
+    int rounds = 0;
+    int i;
+
+    //bir playerın hp>0 pokemonu kalmayana kadar roundlar devam eder 
+    while (hasAlivePokemon(player1) && hasAlivePokemon(player2)) {
+
+        temp = (RoundLog *)realloc(history, (rounds + 1) * sizeof(RoundLog));
+        if (temp == NULL) {
+            printf("Error: memory allocation failed for the battle history.\n");
+            free(history);
+            exit(1);
+        }
+        history = temp;
+        rounds++;
+
+        //yeni eklenen son elemanı (history[rounds-1]) playRound doldurur
+        playRound(player1, player2, &history[rounds - 1], rounds);
+    }
+
+    // Ayakta pokemonu kalan kazanır
+    if (hasAlivePokemon(player1)) {
+        winner = player1;
+    } else {
+        winner = player2;
+    }
+    printf("\n========== Game over ==========\n");
+    printf("The winner is %s!\n", winner->name);
+
+    //Tüm battle geçmişini yazdır 
+    printf("\n--- Battle history ---\n");
+    for (i = 0; i < rounds; i++) {
+        printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
+    }
+
+    free(history);
+    history = NULL;
+}
+
