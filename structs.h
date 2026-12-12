@@ -27,8 +27,8 @@ typedef struct Move{
 }Move;
 
 typedef struct Position{
-    int x;  //(0-9 sütun)
-    int y;  //(0-9 satır)
+    int x;  //(0-9 row)
+    int y;  //(0-9 column)
 }Position;
 
 typedef struct Pokemon{

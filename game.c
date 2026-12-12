@@ -3,7 +3,7 @@
 #include "game.h"
 #include "functions.h"
 
-//geçerli değer girilene kadar number iste 
+
 static int readNumber(const char *prompt, int min, int max) {
     int value, result, c;
 
@@ -25,7 +25,7 @@ static int readNumber(const char *prompt, int min, int max) {
     }
 }
 
-// hedef hücreye geçiş için sayı girişi al distance 1-3 
+
 static Position readTarget(const Player *me, const Player *opponent) {
     Position target;
     int result, c, distance;
@@ -59,14 +59,9 @@ static Position readTarget(const Player *me, const Player *opponent) {
         }
         return target;
     }
-}
+}   
 
-/*
-action 1 (attack) = move index (0-3)
-action 2 (change) = Pokemon index (0-5)
-action 3 (move) = target x, target y
-results pointerla döndürülür (bir function 3 value) */
-
+    
 static void askAction(const Player *me, const Player *opponent, int *action, int *arg1, int *arg2) {
 
     const Pokemon *current = &me->Pokemons[me->currentIndex - 1];
@@ -104,7 +99,7 @@ static void askAction(const Player *me, const Player *opponent, int *action, int
     }
 }
 
-//playerı hareket ettirme, hedef hücrede rakip varsa hareket iptal
+
 static void applyMove(Player *mover, const Player *other, int x, int y, char *summary) {
     const Pokemon *poke = &mover->Pokemons[mover->currentIndex - 1];
     char text[200];
@@ -119,28 +114,25 @@ static void applyMove(Player *mover, const Player *other, int x, int y, char *su
     logEvent(summary, text);
 }
 
-// playRound functionı
+
 void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber) {
     int action1, arg1a, arg1b = 0;
     int action2, arg2a, arg2b = 0;
     const Pokemon *poke1;
     const Pokemon *poke2;
     char text[200];
-
-    //round kaydını hazırla (numara, emptySummary), boardı yazdır  
+    
     log->roundNumber = roundNumber;
     log->summary[0] = '\0';
     printf("\n========== Round %d ==========\n", roundNumber);
     printBoard(player1, player2);
-
-    //playerların inputları
+    
     askAction(player1, player2, &action1, &arg1a, &arg1b);
     askAction(player2, player1, &action2, &arg2a, &arg2b);
     printf("\n");
-
-    // 1-) pokemondaki değişiklikler ilk olarak uygulanır 
+    
     if (action1 == 2) {
-        player1->currentIndex = arg1a + 1;      /* index 1 tabanlı*/
+        player1->currentIndex = arg1a + 1;      
         snprintf(text, sizeof(text), "%s changed Pokemon to %s", player1->name, player1->Pokemons[arg1a].name);
         logEvent(log->summary, text);
     }
@@ -149,8 +141,7 @@ void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber)
         snprintf(text, sizeof(text), "%s changed Pokemon to %s", player2->name, player2->Pokemons[arg2a].name);
         logEvent(log->summary, text);
     }
-
-    //  2-) hızlı pokemon önce hamle yapar, speedler eşitse player1 hamle yapar 
+    
     poke1 = &player1->Pokemons[player1->currentIndex - 1];
     poke2 = &player2->Pokemons[player2->currentIndex - 1];
     if (poke1->speed >= poke2->speed) {
@@ -168,24 +159,18 @@ void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber)
             applyMove(player1, player2, arg1a, arg1b, log->summary);
         }
     }
-
-    //saldırılar güncel pozisyonlarla uygulanır. Pokemon değiştiren veya hareket eden oyuncu bu round saldıramaz, çünkü attack parametresi sadece action == 1 iken 1 olur.
+    
     applyDamage(player1, player2, action1 == 1, arg1a, action2 == 1, arg2a, log->summary);
 }
 
-//hpsi 0 dan büyük pokemonu kalmadığında player kaybeder, game biter.
-//dövüş geçmişini tut. roundLog pointer kullan ,her raundda realloc ile geçmişi bir bir arttır.
-//oyun sonu kazananı,dövüş geçmişini yazdır,sonra freele .
-
-//Game function
+    
 void game(Player *player1, Player *player2) {
     RoundLog *history = NULL;
     RoundLog *temp;
     const Player *winner;
     int rounds = 0;
     int i;
-
-    //bir playerın hp>0 pokemonu kalmayana kadar roundlar devam eder 
+    
     while (hasAlivePokemon(player1) && hasAlivePokemon(player2)) {
 
         temp = (RoundLog *)realloc(history, (rounds + 1) * sizeof(RoundLog));
@@ -196,12 +181,10 @@ void game(Player *player1, Player *player2) {
         }
         history = temp;
         rounds++;
-
-        //yeni eklenen son elemanı (history[rounds-1]) playRound doldurur
+    
         playRound(player1, player2, &history[rounds - 1], rounds);
     }
-
-    // Ayakta pokemonu kalan kazanır
+    
     if (hasAlivePokemon(player1)) {
         winner = player1;
     } else {
@@ -209,8 +192,7 @@ void game(Player *player1, Player *player2) {
     }
     printf("\n========== Game over ==========\n");
     printf("The winner is %s!\n", winner->name);
-
-    //Tüm battle geçmişini yazdır 
+    
     printf("\n--- Battle history ---\n");
     for (i = 0; i < rounds; i++) {
         printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
@@ -227,13 +209,5 @@ void freeMemory(Move **moves, Pokemon **pokemons) {
     free(*pokemons);
     *pokemons = NULL;
 }
-
-
-
-
-
-
-
-
-
-
+    
+    

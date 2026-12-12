@@ -3,8 +3,7 @@
 #include "functions.h"
 
 
-//distance = |x1-x2| + |y1-y2|
-
+//Manhattan distance = |x1-x2| + |y1-y2|
 int calculateDistance(Position a, Position b){
 
     int dx = a.x - b.x;
@@ -16,19 +15,17 @@ int calculateDistance(Position a, Position b){
         dy = -dy;
     }
     return dx + dy;
-    
-}
-//tahta 10x10  emptycells = '.'  
-//Player1 cell = 1  Player2 cell = 2
-//playerın altında mevcut pokemonName, mevcutHP/maxHP, position, oyuncular arası distance yazdır
 
+}
+
+
+//10x10 board and the information of both players
 void printBoard(const Player *player1, const Player *player2){
 
     char board[10][10];
     const Pokemon *pokemon1;
     const Pokemon *pokemon2;
-
-    //empty boardı '.' yla doldur
+    
     for (int row = 0; row < 10; row++)
     {
         for ( int col = 0; col < 10; col++)
@@ -36,19 +33,16 @@ void printBoard(const Player *player1, const Player *player2){
             board[row][col] = '.';
         }
     }
-
+    
     board[player1->position.y][player1->position.x] = '1';
     board[player2->position.y][player2->position.x] = '2';
-
-
-    //column numbers
+    
     printf("\n  ");
     for (int col = 0; col < 10; col++) {
         printf("%d ", col);
     }
     printf("\n");
-
-    // every row starts with its row number 
+    
     for (int row = 0; row < 10; row++) {
         printf("%d ", row);
         for (int col = 0; col < 10; col++) {
@@ -57,20 +51,23 @@ void printBoard(const Player *player1, const Player *player2){
         printf("\n");
     }
 
-    //infolar
+    //currentIndex starts at 1, so the current Pokemon is at (currentIndex - 1).
     pokemon1 = &player1->Pokemons[player1->currentIndex - 1];
     pokemon2 = &player2->Pokemons[player2->currentIndex - 1];
+
     printf("\n1: %-15s HP %d/%d (%d,%d)\n", pokemon1->name, pokemon1->currentHP, pokemon1->maxHP, player1->position.x, player1->position.y);
     printf("2: %-15s HP %d/%d (%d,%d)\n", pokemon2->name, pokemon2->currentHP, pokemon2->maxHP, player2->position.x, player2->position.y);
     printf("Distance: %d\n", calculateDistance(player1->position, player2->position));
 }
 
 
+//prints a message and appends it to the summary of the round 
 void logEvent (char *summary, const char *text){
-
+    
     int used = (int)strlen(summary);
 
     printf("%s\n", text);
+
     if (used >= 199){
         return;       
     }
@@ -81,7 +78,7 @@ void logEvent (char *summary, const char *text){
     }
 }
 
-//hp si 0 dan büyük pokemon varmı
+
 int hasAlivePokemon(const Player *player) {
     for (int i = 0; i < 6; i++) {
         if (player->Pokemons[i].currentHP > 0) {
@@ -91,7 +88,7 @@ int hasAlivePokemon(const Player *player) {
     return 0;
 }
 
-//saldırı typeının savunma typına karşı çarpanı 
+
 static double getMultiplier(const Type *attackType, const Type *defenderType) {
     int i;
 
@@ -103,7 +100,8 @@ static double getMultiplier(const Type *attackType, const Type *defenderType) {
     return 1;
 }
 
-//savunan bayılmışsa 1 aksi durumda 0 döndür 
+
+//performs one attack with the selected move 
 static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *summary) {
     Pokemon *atk = &attacker->Pokemons[attacker->currentIndex - 1];
     Pokemon *def = &defender->Pokemons[defender->currentIndex - 1];
@@ -112,8 +110,7 @@ static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *s
     double attackStat, defenseStat, stab, damage;
     int damageInt;
     char text[200];
-
-    //savunmacı menzil dışındaysa saldırı isabetsiz
+    
     if (distance > move->range) {
         snprintf(text, sizeof(text), "%s is out of range! (distance %d, range %d)", move->name, distance, move->range);
         logEvent(summary, text);
@@ -129,10 +126,9 @@ static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *s
         defenseStat = def->spDef;
     }
     if (defenseStat < 1) {
-        defenseStat = 1;    // savunma 0 ise sıfıra bölme hatası verir 1 yap
+        defenseStat = 1;    
     }
-
-    //hamle türü saldırganın türlerinden biriyle aynıysa stab=1.5 değilse stab=1.0
+    
     stab = 1.0;
     if (strcmp(move->type.name, atk->types[0].name) == 0 ||
         strcmp(move->type.name, atk->types[1].name) == 0) {
@@ -140,7 +136,7 @@ static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *s
     }
 
     //damage = power * attack/defense * typeEffect1 * typeEffect2 * STAB
-    //doublela hesapla sonucu intle ver 
+
     damage = move->power * (attackStat / defenseStat) *
              getMultiplier(&move->type, &def->types[0]) *
              getMultiplier(&move->type, &def->types[1]) * stab;
@@ -149,8 +145,7 @@ static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *s
 
     snprintf(text, sizeof(text), "%s used %s (%d damage) on %s", atk->name, move->name, damageInt, def->name);
     logEvent(summary, text);
-
-    //defender hp si 0 ve altına inince bayılır
+    
     if (def->currentHP <= 0) {
         def->currentHP = 0;
         snprintf(text, sizeof(text), "%s fainted!", def->name);
@@ -160,7 +155,8 @@ static int attackOnce(Player *attacker, Player *defender, int moveIndex, char *s
     return 0;
 }
 
-//bayılan pokemon yerine hpsi 0 dan büyük ilk pokemonu geçirip devam etme
+
+//after a Pokemon faints, the first Pokemon of the player with currentHP greater than 0 becomes the current Pokemon.
 static void sendNextPokemon(Player *player, char *summary) {
     int i;
     char text[200];
@@ -175,15 +171,16 @@ static void sendNextPokemon(Player *player, char *summary) {
     }
 }
 
-//Hasar uygula 
+
+//applies the attacks of a round
 void applyDamage(Player *player1, Player *player2, int attack1, int moveIndex1, int attack2, int moveIndex2, char *summary) {
 
     int speed1 = player1->Pokemons[player1->currentIndex - 1].speed;
     int speed2 = player2->Pokemons[player2->currentIndex - 1].speed;
-    int fainted1 = 0;   // player1 in pokemonu bu turda bayılırsa 1
+    int fainted1 = 0;
     int fainted2 = 0;
 
-    // Hızlı pokemon önce saldırır, speedler eşitse player1 saldırır, bayılmış pokemon saldıramaz  
+    //faster pokemon attacks first (player1 if the speeds are equal), fainted pokemon cannot attack.
     if (speed1 >= speed2) {
         if (attack1) {
             fainted2 = attackOnce(player1, player2, moveIndex1, summary);
@@ -200,7 +197,7 @@ void applyDamage(Player *player1, Player *player2, int attack1, int moveIndex1, 
         }
     }
 
-    // bayılan pokemon yerine mevcut bir pokemon geçer, geçiş her iki saldırı gerçekleştikten sonra olur  
+    //Fainted Pokemon are replaced after both attacks are finished.  
     if (fainted1) {
         sendNextPokemon(player1, summary);
     }

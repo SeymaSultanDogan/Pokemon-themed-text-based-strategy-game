@@ -5,7 +5,7 @@
 #include "structs.h"
 #include "initialize.h"
 
-//initializeType Function
+
 void initializeTypes(Type *Types) {
 
     FILE *file = fopen("types.txt", "r");
@@ -41,10 +41,9 @@ void initializeTypes(Type *Types) {
 
     fclose(file); 
 }
+    
 
-//moves.txt aç NULL check, countLines satır sayısını bul, moveCount*move bellek ayır , bellek control
-//dosyayı oku satırları doldur, range physical=2 special=4
-
+//range physical=2 special=4
 Type findType(Type types[], const char *name) 
 {
     for (int i = 0; i < 18; i++)
@@ -70,7 +69,8 @@ int countLines(FILE *file)
     rewind(file);
     return count;
 }
-//initializeMoves Function
+
+
 void initializeMoves(Move **moves, int *moveCount, Type types[]){
 
     FILE *file = fopen("moves.txt", "r");
@@ -124,7 +124,6 @@ void initializeMoves(Move **moves, int *moveCount, Type types[]){
 }
 
 
-
 void pickUnique(int indices[], int count, int limit)
 {
     if (limit < count)
@@ -171,7 +170,7 @@ static Type makeNoneType(Type types[])
     return none;
 }
 
-//initializePokemons Functions
+
 void initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move *moves, int moveCount)
 {
     FILE *file = fopen("pokemon.txt", "r");
@@ -226,9 +225,7 @@ void initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Mov
     fclose(file);
 }
 
-
-
-//INITIALIZE function 
+    
 void initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, int *pokemonCount, Player *player1, Player *player2){
 
     srand(time(NULL));
@@ -236,14 +233,10 @@ void initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, 
     initializeTypes(types);
     initializeMoves(moves, moveCount, types);
     initializePokemons(pokemons, pokemonCount, types, *moves, *moveCount);
-
-    //Player1 ve PLayer2 yi başlat isim ver. 
+    
     strcpy(player1->name, "Ash");
     strcpy(player2->name, "Gary");
 
-    //rastgele pokemons ata , rand fonksiyonunu kullan 
-    //0 ile pokemonCount-1 arasında rastgele 6 index, bu 6 indexe karşılık gelen Pokemonları Pokemons dizisine ata .
-    
     int indices[6];
 
     pickUnique(indices, 6, *pokemonCount);
@@ -256,8 +249,7 @@ void initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, 
         player2->Pokemons[i] = (*pokemons)[indices[i]];
     }
 
-    //currentIndex 1 olarak başlat. 
-    //oyuncular tahtanın zıt taraflarında bulunmalı .
+    //currentIndex starts with 1 
     //Player1 position (0,4) - Player 2 position (9,4)
 
     player1->currentIndex = 1;
